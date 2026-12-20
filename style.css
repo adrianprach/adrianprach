@@ -795,3 +795,162 @@ button {
 .legend-sym.status-busy { color: var(--term-busy-color); }
 .legend-sym.sweetspot-dot { color: var(--term-open-color); }
 
+
+/* ---------------------------------------------------------------------------
+   Theme + colour switcher
+   Palettes other than the two classic ones set --background, --text, --color
+   and --blockquote-color from main.js. These rules re-derive the few values
+   the original stylesheet hard-codes for light or dark (code blocks and the
+   availability terminal), so they follow the palette too.
+   --------------------------------------------------------------------------- */
+
+:root.theme-light[data-palette="custom"] {
+    --pre-bg: rgba(var(--color), 0.05);
+    --pre-text: var(--text);
+    --pre-header-bg: rgba(var(--color), 0.09);
+    --term-badge-fg: var(--background);
+    --term-opt-bg: var(--background);
+    --term-opt-fg: var(--text);
+}
+
+:root.theme-dark[data-palette="custom"],
+:root.theme-dark[data-accent] {
+    --pre-bg: rgba(var(--color), 0.08);
+    --pre-bg-dark: rgba(var(--color), 0.08);
+    --pre-text: var(--text);
+    --pre-text-dark: var(--text);
+    --pre-border: rgba(var(--color), 0.25);
+    --pre-border-dark: rgba(var(--color), 0.25);
+    --pre-header-bg: rgba(var(--color), 0.14);
+    --pre-header-bg-dark: rgba(var(--color), 0.14);
+    --pre-header-border: rgba(var(--color), 0.2);
+    --pre-header-border-dark: rgba(var(--color), 0.2);
+    --pre-btn-color: var(--text);
+    --pre-btn-color-dark: var(--text);
+    --pre-btn-border: rgba(var(--color), 0.35);
+    --pre-btn-border-dark: rgba(var(--color), 0.35);
+
+    --term-bg: var(--background);
+    --term-box-bg: rgba(var(--color), 0.06);
+    --term-btn-bg: rgba(var(--color), 0.1);
+    --term-btn-color: var(--text);
+    --term-slot-bg: rgba(0, 0, 0, 0.25);
+    --term-active-cell: rgba(var(--color), 0.2);
+    --term-highlight: var(--text);
+    --term-badge-bg: rgb(var(--color));
+    --term-badge-fg: var(--background);
+    --term-deep-color: rgb(var(--color));
+    --term-shadow: 0 0 20px rgba(var(--color), 0.12), inset 0 0 30px rgba(0, 0, 0, 0.4);
+    --term-text-shadow: none;
+    --term-opt-bg: var(--background);
+    --term-opt-fg: var(--text);
+}
+
+#theme-switcher[aria-expanded="true"] {
+    background: rgba(var(--color), var(--link-hover-alpha));
+}
+
+.style-panel {
+    position: absolute;
+    top: 100%;
+    right: 0;
+    z-index: 200;
+    width: min(360px, calc(100vw - 2rem));
+    max-height: calc(100vh - 6rem);
+    overflow-y: auto;
+    padding: 0.9rem;
+    background: var(--background);
+    color: var(--text);
+    border: 1px solid rgba(var(--color), 0.35);
+    box-shadow: 0 8px 28px rgba(0, 0, 0, 0.18);
+    font-family: var(--mono-font);
+    font-size: 0.72rem;
+    font-weight: 400;
+}
+
+.style-panel[hidden] {
+    display: none;
+}
+
+.style-label {
+    margin: 0 0 0.45rem;
+    opacity: 0.75;
+    letter-spacing: 0.06em;
+}
+
+.style-label:not(:first-child) {
+    margin-top: 0.9rem;
+}
+
+.pick-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 4px;
+}
+
+.pick-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 4px;
+}
+
+.style-panel .pick {
+    min-height: 44px;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0 0.55rem;
+    border: 1px solid rgba(var(--color), 0.2);
+    color: var(--text);
+    text-align: left;
+    font-family: var(--mono-font);
+    font-size: 0.72rem;
+}
+
+.style-panel .pick:hover {
+    border-color: rgba(var(--color), 0.6);
+}
+
+.style-panel .pick[aria-pressed="true"] {
+    border-color: rgb(var(--color));
+    background: rgba(var(--color), 0.12);
+}
+
+.style-panel .pick:focus-visible,
+#theme-switcher:focus-visible {
+    outline: 2px solid rgb(var(--color));
+    outline-offset: 2px;
+}
+
+.style-panel .pick-accent {
+    width: 44px;
+    justify-content: center;
+    padding: 0;
+}
+
+.swatch {
+    flex: 0 0 auto;
+    width: 16px;
+    height: 16px;
+    border-radius: 50%;
+    border: 1px solid rgba(var(--color), 0.3);
+}
+
+.pick-accent .swatch {
+    width: 20px;
+    height: 20px;
+}
+
+.style-panel .style-reset {
+    margin-top: 0.9rem;
+    border: 0;
+    min-height: 36px;
+    padding: 0;
+    opacity: 0.8;
+}
+
+/* On the homepage the button sits on the left, so open the panel from there */
+header:not(.flex) .style-panel {
+    left: 0;
+    right: auto;
+}
