@@ -3,33 +3,70 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>{{ title || basename }}</title>
+  <title>{{ title || basename }} — Adrian Prach</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='white'/><text x='4' y='22' font-size='14'>សិទ្ធិ</text></svg>">
   <script src="/main.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&display=swap" rel="stylesheet">
-
 </head>
 <body>
-<header class="flex">
-    <a href="/" alt="Go back">home</a>
-    <button onclick="switchTheme()" id="theme-switcher" type="button" aria-label="Toggle theme">[*]</button>
-</header>
-<h1>{{ basename }} </h1>
-{{ content }}
-  <a href="/" alt="Go back">← back</a>
-  <footer>
-  <hr />
-  <small>
-  {{date.toLocaleDateString()}} {{G.post_footer}}
-  <aside>
-    <a href="{{G.mail}}"> Mail </a> |
-    <a href="{{G.github}}" target="_blank">Github</a> |
-    <a href="{{G.x}}" target="_blank">X</a>
-  </aside>
-  </small>
+{{ set isPost = type == "post" }}
+<div class="page{{ if wide }} wide{{ /if }}">
+
+  <nav class="topnav" aria-label="Site">
+    <a href="/">← {{ if isPost }}all notes{{ else }}withadrian.space{{ /if }}</a>
+    <span class="muted">withadrian.space</span>
+  </nav>
+
+  <header class="page-head">
+    {{ if isPost }}
+    <p class="label"><span class="n">03</span> / notes · {{ date |> longDate }}{{ if tags && tags.length }} · {{ tags.join(" · ") }}{{ /if }}</p>
+    {{ else if kicker }}
+    <p class="label"><span class="n">{{ kickerNo || "00" }}</span> / {{ kicker }}</p>
+    {{ /if }}
+    <h1>{{ title || basename }}</h1>
+  </header>
+
+  <div class="dots" aria-hidden="true"></div>
+
+  <article class="prose">
+    {{ content }}
+  </article>
+
+  {{ if isPost }}
+  {{ set posts = search.pages("type=post draft!=true", "date=desc") }}
+  {{ set i = posts.findIndex((p) => p.url == url) }}
+  {{ set newer = i > 0 ? posts[i - 1] : null }}
+  {{ set older = i >= 0 && i < posts.length - 1 ? posts[i + 1] : null }}
+  <nav class="post-nav" aria-label="More notes">
+    {{ if older }}
+    <a href="{{ older.url }}">
+      <span class="label">‹ older · {{ older.date |> monthYear }}</span>
+      <span class="t">{{ older.title || older.basename }}</span>
+    </a>
+    {{ /if }}
+    {{ if newer }}
+    <a href="{{ newer.url }}">
+      <span class="label">newer · {{ newer.date |> monthYear }} ›</span>
+      <span class="t">{{ newer.title || newer.basename }}</span>
+    </a>
+    {{ else }}
+    <a href="/">
+      <span class="label">newest note ›</span>
+      <span class="t">back to the homepage</span>
+    </a>
+    {{ /if }}
+  </nav>
+  {{ /if }}
+
+  <div data-style-panel></div>
+
+  <footer class="site-footer">
+    <span>{{ G.post_footer }}</span>
+    <span><a href="{{ G.mail }}">email</a> · <a href="{{ G.github }}">github</a></span>
   </footer>
+</div>
 </body>
 </html>

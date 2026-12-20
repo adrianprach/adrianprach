@@ -5,6 +5,16 @@ site.copy("style.css");
 site.copy("main.js");
 site.copy("availability.json");
 site.copy("availability.js");
+site.copy("avatar.js");
+
+// "Apr 2026" style dates for lists
+site.filter("monthYear", (d?: Date) =>
+  d ? new Date(d).toLocaleDateString("en-AU", { month: "short", year: "numeric", timeZone: "UTC" }) : ""
+);
+// "19 Apr 2026" for post headers
+site.filter("longDate", (d?: Date) =>
+  d ? new Date(d).toLocaleDateString("en-AU", { day: "numeric", month: "short", year: "numeric", timeZone: "UTC" }) : ""
+);
 
 const BASE_PATH = "" as const;
 
