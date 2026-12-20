@@ -539,7 +539,7 @@ let slice_before_end = &a[..a.len() - 1];
 - Borrowed string slice (does **not** own the data)
 - Immutable
 - Stored on the stack (or inside another object)
-- Zero allocation — super fast
+- Zero allocation - super fast
 - Often used for function parameters (`fn foo(s: &str)`)
 - Comes from string literals (`"hello"` is a `&'static str`)
 - Limited: can’t grow or mutate
@@ -720,7 +720,7 @@ fn main() {
 
 ### Static
 
-- **One memory location** in the program — has a fixed address.
+- **One memory location** in the program - has a fixed address.
 - Can be **mutable** (but requires unsafe).
 - Lives for the entire **lifetime of the program** ('static).
 - Used for **global state**, large objects, or interfacing with C.

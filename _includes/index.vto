@@ -7,7 +7,7 @@
   <meta name="description" content="Adrian Prach: software engineer moving into applied ML. Master of CS (AI) at Flinders, Adelaide.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='white'/><text x='4' y='22' font-size='14'>សិទ្ធិ</text></svg>">
   <script src="/main.js"></script>
@@ -24,15 +24,14 @@
     <div class="bio">{{ content }}</div>
     <nav class="nav-row" aria-label="Pages">
       <a href="/cv">cv</a>
-      <a href="/projects">all projects</a>
       <a href="/availability">availability</a>
     </nav>
     <nav class="nav-col" aria-label="Contact">
       <a href="{{ G.github }}">github ↗</a>
-      <a href="{{ G.mail }}">adrianprach@gmail.com</a>
+      <a href="{{ G.mail }}">mail</a>
     </nav>
     <p class="where">{{ where }}</p>
-    <div data-style-panel></div>
+    <button type="button" class="btn mode-toggle" data-mode-toggle>dark mode</button>
   </aside>
 
   <main class="home-main">
@@ -105,7 +104,7 @@
 
     <footer class="site-footer">
       <span>{{ G.index_footer }}</span>
-      <span>the square: Game of Life ⇄ portrait</span>
+     <a href="{{ G.mail }}">Badminton?</a>
     </footer>
   </main>
 </div>

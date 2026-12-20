@@ -15,24 +15,24 @@ Local-first macOS desktop companion: a 3D MMD character with local Gemma chat, g
 **pathway architect** `prototype`  
 Cross-institutional credit transfers and 4-pillar study pathways with a living “winding map”. FastAPI + Svelte 5.
 
-**[search-engine](https://github.com/adrianprach/search-engine)** — Boot.dev `learning`  
+**[search-engine](https://github.com/adrianprach/search-engine)** - Boot.dev `learning`  
 Guided project: a keyword search engine with Porter stemming and a CLI to build the index and query it.
 
-**[page-scraper](https://github.com/adrianprach/page-scraper)** — Boot.dev `learning`  
+**[page-scraper](https://github.com/adrianprach/page-scraper)** - Boot.dev `learning`  
 Guided project: a concurrent crawler that pulls headings, first paragraphs, images, and links, then writes a report.
 
-**[eos](https://github.com/adrianprach/eos)** — Boot.dev `learning`  
-Guided project: a Gemini agent with function calling — list and read files, run Python, write files.
+**[eos](https://github.com/adrianprach/eos)** - Boot.dev `learning`  
+Guided project: a Gemini agent with function calling - list and read files, run Python, write files.
 
 ## 2025
 
-**[bhygeo](https://bhygeo.bibleway.de/)** — Bibleway `live`  
+**[bhygeo](https://bhygeo.bibleway.de/)** - Bibleway `live`  
 Patient records + RBTI results with charts. Built because a spreadsheet was winning arguments it shouldn’t.
 
-**[eoi](https://eoi.motip.network/)** — MORU `live`  
+**[eoi](https://eoi.motip.network/)** - MORU `live`  
 Multi-role grant proposals, reviewer scoring, and budget tracking for research projects. Next.js + Drizzle.
 
-**purchasing & inventory** — APIU `internal`  
+**purchasing & inventory** - APIU `internal`  
 Orders, stock, and multi-user approvals. University admin, but make it a web app.
 
 **[roc](https://github.com/nonwiz/roc)** `open source`  
@@ -40,12 +40,12 @@ A Raycast extension that wraps OpenCode. The README also calls it a Copilot wrap
 
 ## 2024
 
-**[bibleway website](https://www.bibleway.de/en)** — Bibleway `live`  
+**[bibleway website](https://www.bibleway.de/en)** - Bibleway `live`  
 Nonprofit site. Dragged it off WordPress/Divi onto Astro + Decap so it would load like it’s 2024.
 
 ## 2023
 
-**biocycling borneo** — Bibleway `archived`  
+**biocycling borneo** - Bibleway `archived`  
 Book bicycle tours in Borneo. Next.js + Convex + Decap. Yes, that is a real product sentence.
 
 **[instafetcher](https://github.com/nonwiz/instafetcher)** `archived`  

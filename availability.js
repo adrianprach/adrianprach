@@ -131,8 +131,8 @@ function render() {
         </div>
       </div>
       <div class="av-legend">
-        <span><span class="sw open"></span>open — book me</span>
-        <span><span class="sw deep"></span>focus — ask first</span>
+        <span><span class="sw open"></span>open - book me</span>
+        <span><span class="sw deep"></span>focus - ask first</span>
         <span><span class="sw busy"></span>busy / away</span>
         <span><span class="sw now"></span>now</span>
       </div>
