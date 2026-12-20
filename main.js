@@ -1,63 +1,41 @@
-const getSystemTheme = () =>
-  window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
+// Themes: paper, graphite, phosphor. No stored choice = follow the system
+// (paper in light mode, graphite in dark mode, via CSS).
+const THEMES = ["paper", "graphite", "phosphor"];
 
-const setThemeButton = (effectiveTheme) => {
-  const themeSwitcherBtn = document.getElementById("theme-switcher");
-  if (!themeSwitcherBtn) return;
-  themeSwitcherBtn.textContent = effectiveTheme === "dark" ? "[*]" : "[o]";
+const storedTheme = () => {
+  let t = null;
+  try { t = localStorage.getItem("theme"); } catch {}
+  if (t === "light") return "paper"; // older site values
+  if (t === "dark") return "graphite";
+  return THEMES.includes(t) ? t : null;
 };
 
-const setThemeVars = (theme) => {
-  const root = document.documentElement;
+const currentTheme = () =>
+  storedTheme() ||
+  (window.matchMedia && window.matchMedia("(prefers-color-scheme: dark)").matches ? "graphite" : "paper");
 
-  if (theme === "dark") {
-    root.style.setProperty("--background", "var(--background-dark)");
-    root.style.setProperty("--text", "var(--text-dark)");
-    root.style.setProperty("--color", "var(--color-dark)");
-    root.style.setProperty("--blockquote-color", "var(--blockquote-color-dark)");
-    root.classList.add("theme-dark");
-    root.classList.remove("theme-light");
-    return;
-  }
-
-  if (theme === "light") {
-    root.style.setProperty("--background", "var(--background-light)");
-    root.style.setProperty("--text", "#111111");
-    root.style.setProperty("--color", "10, 37, 64");
-    root.style.setProperty("--blockquote-color", "10, 37, 64");
-    root.classList.add("theme-light");
-    root.classList.remove("theme-dark");
-    return;
-  }
-
-  root.style.removeProperty("--background");
-  root.style.removeProperty("--text");
-  root.style.removeProperty("--color");
-  root.style.removeProperty("--blockquote-color");
-  root.classList.remove("theme-dark");
-  root.classList.remove("theme-light");
+const markThemeButtons = () => {
+  const cur = currentTheme();
+  document.querySelectorAll("[data-theme-btn]").forEach((b) => {
+    b.setAttribute("aria-pressed", b.dataset.themeBtn === cur ? "true" : "false");
+  });
 };
 
 const applyTheme = (theme) => {
-  if (theme === "dark" || theme === "light") {
-    document.documentElement.dataset.theme = theme;
-    setThemeButton(theme);
-    setThemeVars(theme);
-    return;
-  }
-
-  delete document.documentElement.dataset.theme;
-  setThemeVars(null);
-  setThemeButton(getSystemTheme());
+  if (THEMES.includes(theme)) document.documentElement.dataset.theme = theme;
+  else delete document.documentElement.dataset.theme;
+  markThemeButtons();
+  document.dispatchEvent(new CustomEvent("themechange"));
 };
 
-const switchTheme = () => {
-  const stored = localStorage.getItem("theme");
-  const effective = stored === "light" || stored === "dark" ? stored : getSystemTheme();
-  const next = effective === "dark" ? "light" : "dark";
-  localStorage.setItem("theme", next);
-  applyTheme(next);
+const setTheme = (theme) => {
+  try { localStorage.setItem("theme", theme); } catch {}
+  applyTheme(theme);
 };
+window.setTheme = setTheme;
+
+// Set the theme before first paint (this script loads in <head>).
+applyTheme(storedTheme());
 
 const initCodeBlocks = () => {
   document.querySelectorAll("pre").forEach((pre) => {
@@ -129,8 +107,10 @@ const initCodeBlocks = () => {
 
 document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
-  const stored = localStorage.getItem("theme");
-  applyTheme(stored);
+  markThemeButtons();
+  document.querySelectorAll("[data-theme-btn]").forEach((b) => {
+    b.addEventListener("click", () => setTheme(b.dataset.themeBtn));
+  });
   initCodeBlocks();
 
   if (params.has("q") && params.get("q") === "1") {

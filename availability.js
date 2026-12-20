@@ -1,340 +1,181 @@
-import spec from "./availability.json" with { type: "json" };
+// Availability: a week of half-hour squares in the visitor's own time zone.
+// Hours come from availability.json: `default.weekday` / `default.weekend`,
+// with per-date overrides in `dates` (keys are Adelaide dates, YYYY-MM-DD).
 
-const POPULAR_TZS = [
-  { label: "Detected (Auto)", value: "AUTO" },
-  { label: "London (UTC+0/+1)", value: "Europe/London" },
-  { label: "Berlin / Paris (UTC+1/+2)", value: "Europe/Berlin" },
-  { label: "Bangkok (UTC+7)", value: "Asia/Bangkok" },
-  { label: "Singapore / KL (UTC+8)", value: "Asia/Singapore" },
-  { label: "Tokyo (UTC+9)", value: "Asia/Tokyo" },
-  { label: "Adelaide (UTC+9:30/+10:30)", value: "Australia/Adelaide" },
-  { label: "Sydney / Melb (UTC+10/+11)", value: "Australia/Sydney" },
-  { label: "San Francisco (UTC-8/-7)", value: "America/Los_Angeles" },
-  { label: "New York (UTC-5/-4)", value: "America/New_York" }
+const root = document.getElementById("availability-root");
+const spec = await fetch("/availability.json").then((r) => r.json());
+
+const ME = spec.timezone || "Australia/Adelaide";
+const EMAIL = spec.contactEmail || "adrianprach@gmail.com";
+const STEP = 30 * 60 * 1000;
+const DAYS = Math.max(7, Math.min(14, spec.horizonDays || 14));
+const NAMES = { open: "open", deep: "focus time", busy: "busy", afk: "away" };
+const TZS = [
+  ["AUTO", "Detected"], ["Europe/London", "London"], ["Europe/Berlin", "Berlin / Paris"],
+  ["Asia/Bangkok", "Bangkok"], ["Asia/Singapore", "Singapore / KL"], ["Asia/Tokyo", "Tokyo"],
+  ["Australia/Adelaide", "Adelaide"], ["Australia/Sydney", "Sydney / Melbourne"],
+  ["America/Los_Angeles", "San Francisco"], ["America/New_York", "New York"],
 ];
 
-const DAY_KEYS = ["sun", "mon", "tue", "wed", "thu", "fri", "sat"];
-const pad = (n) => String(n).padStart(2, "0");
+const detected = (() => { try { return Intl.DateTimeFormat().resolvedOptions().timeZone || ME; } catch { return ME; } })();
+const state = { tz: "AUTO", page: 0, sel: null };
+const vtz = () => (state.tz === "AUTO" ? detected : state.tz);
+const city = (tz) => tz.split("/").pop().replace(/_/g, " ");
+const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
 
-let detectedTz = "UTC";
-try {
-  detectedTz = Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
-} catch (_) {}
+const fmts = {};
+const parts = (tz, ms) => {
+  fmts[tz] ||= new Intl.DateTimeFormat("en-GB", {
+    timeZone: tz, year: "numeric", month: "2-digit", day: "2-digit",
+    hour: "2-digit", minute: "2-digit", weekday: "short", hourCycle: "h23",
+  });
+  const o = {};
+  for (const p of fmts[tz].formatToParts(new Date(ms))) o[p.type] = p.value;
+  return { y: +o.year, mo: +o.month, d: +o.day, h: +o.hour % 24, mi: +o.minute, wd: o.weekday };
+};
+const offsetMin = (tz, ms) => {
+  const p = parts(tz, ms);
+  return Math.round((Date.UTC(p.y, p.mo - 1, p.d, p.h, p.mi) - Math.floor(ms / 60000) * 60000) / 60000);
+};
+const dayStart = (tz, now, i) => {
+  const p = parts(tz, now);
+  let g = Date.UTC(p.y, p.mo - 1, p.d + i);
+  for (let k = 0; k < 2; k++) g = Date.UTC(p.y, p.mo - 1, p.d + i) - offsetMin(tz, g) * 60000;
+  return g;
+};
+const stateAt = (ms) => {
+  const p = parts(ME, ms);
+  const key = `${p.y}-${String(p.mo).padStart(2, "0")}-${String(p.d).padStart(2, "0")}`;
+  const ranges = (spec.dates || {})[key] ||
+    (p.wd === "Sat" || p.wd === "Sun" ? spec.default.weekend : spec.default.weekday);
+  const h = p.h + p.mi / 60;
+  for (const [a, b, s] of ranges) if (h >= a && h < b) return s;
+  return "afk";
+};
+const hm = (tz, ms) => { const p = parts(tz, ms); return `${String(p.h).padStart(2, "0")}:${String(p.mi).padStart(2, "0")}`; };
+const day = (tz, ms) => new Intl.DateTimeFormat("en-AU", { timeZone: tz, weekday: "short", day: "numeric", month: "short" }).format(new Date(ms));
+const nextOpen = (from) => {
+  let t = Math.floor(from / STEP) * STEP;
+  const lim = t + DAYS * 86400000;
+  while (t < lim && stateAt(t) !== "open") t += STEP;
+  let e = t;
+  while (e < lim && stateAt(e) === "open") e += STEP;
+  return { s: t, e };
+};
 
-let currentVisitorTz = detectedTz;
-let selectedDayOffset = 0;
-let selectedHour = null;
+function render() {
+  const now = Date.now(), tz = vtz(), focusId = document.activeElement?.dataset?.focus;
+  const nowState = stateAt(now), win = nextOpen(now);
+  const sel = state.sel ?? win.s, selState = stateAt(sel);
+  const diffMin = offsetMin(tz, now) - offsetMin(ME, now);
+  const ad = Math.abs(diffMin), dh = Math.floor(ad / 60), dm = ad % 60;
+  const diff = diffMin === 0 ? "same time zone"
+    : `${dh ? dh + " h" : ""}${dm ? " " + dm + " min" : ""} ${diffMin > 0 ? "ahead of me" : "behind me"}`.trim();
+  const headline = nowState === "open"
+    ? `I’m open right now, until ${hm(tz, win.e)} your time.`
+    : `Right now I’m ${NAMES[nowState]}. Next open: ${day(tz, win.s)}, ${hm(tz, win.s)}–${hm(tz, win.e)}.`;
 
-const fmtCache = new Map();
-function getParts(date, timeZone) {
-  if (!fmtCache.has(timeZone)) {
-    fmtCache.set(
-      timeZone,
-      new Intl.DateTimeFormat("en-US", {
-        timeZone,
-        year: "numeric",
-        month: "2-digit",
-        day: "2-digit",
-        hour: "2-digit",
-        minute: "2-digit",
-        second: "2-digit",
-        hour12: false,
-        weekday: "short"
-      })
-    );
-  }
-  const parts = fmtCache.get(timeZone).formatToParts(date);
-  const m = {};
-  for (const p of parts) m[p.type] = p.value;
-  return {
-    year: parseInt(m.year, 10),
-    month: parseInt(m.month, 10),
-    day: parseInt(m.day, 10),
-    hour: parseInt(m.hour, 10) % 24,
-    minute: parseInt(m.minute, 10),
-    second: parseInt(m.second, 10),
-    weekday: m.weekday.toLowerCase()
-  };
-}
-
-function getISODate(date, timeZone) {
-  const p = getParts(date, timeZone);
-  return `${p.year}-${pad(p.month)}-${pad(p.day)}`;
-}
-
-function getOffsetMinutes(date, tz1, tz2) {
-  const p1 = getParts(date, tz1);
-  const p2 = getParts(date, tz2);
-  const d1 = Date.UTC(p1.year, p1.month - 1, p1.day, p1.hour, p1.minute);
-  const d2 = Date.UTC(p2.year, p2.month - 1, p2.day, p2.hour, p2.minute);
-  return Math.round((d2 - d1) / 60000);
-}
-
-function formatOffset(diffMin) {
-  const sign = diffMin >= 0 ? "+" : "-";
-  const abs = Math.abs(diffMin);
-  const h = Math.floor(abs / 60);
-  const m = abs % 60;
-  return m ? `${sign}${h}h ${m}m` : `${sign}${h}h`;
-}
-
-function getSchedule(dateStr, dayKey) {
-  if (spec.dates?.[dateStr]) return spec.dates[dateStr];
-  const def = spec.default || {};
-  if (def.weekday && def.weekend) {
-    return dayKey === "sat" || dayKey === "sun" ? def.weekend : def.weekday;
-  }
-  return def[dayKey] || [];
-}
-
-function getSlotStatus(dateStr, dayKey, hour) {
-  for (const s of getSchedule(dateStr, dayKey)) {
-    const [start, end, type] = Array.isArray(s) ? s : [s.start, s.end, s.type];
-    if (hour >= start && hour < end) return type;
-  }
-  return "busy";
-}
-
-function renderTerminal() {
-  const container = document.getElementById("availability-terminal-root");
-  if (!container) return;
-
-  const now = new Date();
-  const vParts = getParts(now, currentVisitorTz);
-  const aParts = getParts(now, spec.timezone);
-  const diffMin = getOffsetMinutes(now, currentVisitorTz, spec.timezone);
-  const diffStr = diffMin === 0 ? "same tz" : formatOffset(diffMin);
-
-  const curDateStr = getISODate(now, spec.timezone);
-  const curType = getSlotStatus(curDateStr, aParts.weekday, aParts.hour + aParts.minute / 60);
-  const curState = spec.states[curType] || spec.states.busy;
-
-  const horizon = spec.horizonDays || 14;
-  let tabsHtml = "";
-  for (let i = 0; i < horizon; i++) {
-    const d = new Date(now.getTime() + i * 86400000);
-    const p = getParts(d, currentVisitorTz);
-    const isSel = i === selectedDayOffset;
-    const name = i === 0 ? "TODAY" : i === 1 ? "TMRW" : p.weekday.toUpperCase();
-    tabsHtml += `
-      <button class="term-btn term-tab ${isSel ? "active" : ""}" data-day-offset="${i}">
-        ${isSel ? `[▶ ${name} ${pad(p.day)}/${pad(p.month)}]` : `[ ${name} ${pad(p.day)}/${pad(p.month)} ]`}
-      </button>
-    `;
-  }
-
-  const targetDate = new Date(now.getTime() + selectedDayOffset * 86400000);
-  const targetVParts = getParts(targetDate, currentVisitorTz);
-
-  const slots = [];
-  for (let h = 0; h < 24; h++) {
-    const totalMin = h * 60;
-    const aTotal = (totalMin + diffMin) % 1440;
-    const normMin = aTotal < 0 ? aTotal + 1440 : aTotal;
-    const aHour = Math.floor(normMin / 60);
-    const aMin = normMin % 60;
-
-    const dayShift = Math.floor((totalMin + diffMin) / 1440);
-    const vDayIdx = DAY_KEYS.indexOf(targetVParts.weekday);
-    const aDayKey = DAY_KEYS[(vDayIdx + dayShift + 7) % 7];
-
-    const slotDate = new Date(targetDate.getTime() + (dayShift * 24 + (aHour - targetVParts.hour)) * 3600000);
-    const slotDateStr = getISODate(slotDate, spec.timezone);
-    const type = getSlotStatus(slotDateStr, aDayKey, aHour + aMin / 60);
-    const state = spec.states[type] || spec.states.busy;
-
-    slots.push({
-      vHour: h,
-      aHour,
-      aMin,
-      aDayKey,
-      aDateStr: slotDateStr,
-      dayShift,
-      type,
-      state,
-      isSweetSpot: h >= 9 && h <= 21 && type === "open"
-    });
-  }
-
-  if (selectedHour === null) {
-    if (selectedDayOffset === 0) {
-      selectedHour = vParts.hour;
-    } else {
-      const openSlot = slots.find((s) => s.type === "open");
-      selectedHour = openSlot ? openSlot.vHour : 14;
+  const pages = Math.ceil(DAYS / 7);
+  let rows = "";
+  for (let i = state.page * 7; i < Math.min(DAYS, state.page * 7 + 7); i++) {
+    const st = dayStart(tz, now, i), p = parts(tz, st + 12 * 3600000);
+    let cells = "";
+    for (let k = 0; k < 48; k++) {
+      const t = st + k * STEP, s = stateAt(t);
+      const isNow = now >= t && now < t + STEP, on = sel >= t && sel < t + STEP;
+      cells += `<button type="button" class="c c-${s}${isNow ? " now" : ""}${on ? " sel" : ""}" data-t="${t}" data-focus="c${t}" aria-pressed="${on}" aria-label="${esc(`${day(tz, t)} ${hm(tz, t)}, ${NAMES[s]}${isNow ? ", now" : ""}`)}"></button>`;
     }
+    rows += `<div class="av-row"><span class="av-day${i === 0 ? " today" : ""}">${i === 0 ? "today" : p.wd.toLowerCase()} ${p.d}</span>${cells}</div>`;
   }
+  const ws = dayStart(tz, now, state.page * 7) + 43200000;
+  const we = dayStart(tz, now, Math.min(DAYS, state.page * 7 + 7) - 1) + 43200000;
+  const subject = encodeURIComponent(`Chat on ${day(ME, sel)}, ${hm(ME, sel)} Adelaide time`);
+  const cta = selState === "open" ? "Email to book this" : selState === "deep" ? "Ask about this time" : "Email me anyway";
 
-  const active = slots[selectedHour] || slots[0];
+  root.innerHTML = `
+  <div class="av">
+    <div class="av-head">
+      <p class="av-headline">${esc(headline)}</p>
+      <p class="av-sub">Times below are in your time zone. Solid squares are open for a call or a coffee; striped ones are focus time, so ask first.</p>
+      ${spec.statusNote ? `<p class="av-note">${esc(spec.statusNote)}</p>` : ""}
+    </div>
 
-  let vRow = "";
-  let aRow = "";
-  let cellsRow = "";
-
-  for (let h = 0; h < 24; h++) {
-    const s = slots[h];
-    const isCur = h === selectedHour;
-    const pv = pad(s.vHour);
-    const pa = pad(s.aHour);
-    const cls = `slot-cell slot-${s.type} ${s.isSweetSpot ? "slot-sweetspot" : ""} ${isCur ? "slot-active" : ""}`;
-
-    vRow += `<span class="col-cell ${isCur ? "active" : ""}" data-hour="${h}">${pv}</span>`;
-    aRow += `<span class="col-cell ${isCur ? "active" : ""}" data-hour="${h}">${pa}</span>`;
-    cellsRow += `<span class="${cls}" data-hour="${h}">${s.state.symbol}</span>`;
-  }
-
-  const vHourStr = `${pad(active.vHour)}:00`;
-  const aHourStr = `${pad(active.aHour)}:${pad(active.aMin)}`;
-  const vDateStr = `${pad(targetVParts.day)}/${pad(targetVParts.month)}`;
-  const vDay = targetVParts.weekday.toUpperCase();
-  const shift = active.dayShift === 1 ? " (+1d)" : active.dayShift === -1 ? " (-1d)" : "";
-
-  const mailSub = encodeURIComponent(`sync @ ${vHourStr} ${vDay}`);
-  const mailBody = encodeURIComponent(
-    `hey,\n\nfree to chat around ${aHourStr} adelaide time (${vDay} ${vDateStr} / ${vHourStr} my time)?\n\n[topic]`
-  );
-  const mailUrl = `mailto:${spec.contactEmail}?subject=${mailSub}&body=${mailBody}`;
-
-  container.className = "term-viewport";
-  container.innerHTML = `
-    <div class="term-screen">
-      <div class="term-header-bar">
-        <div class="term-title">
-          <span>adrian // availability</span>
-          <span class="term-badge">live</span>
-        </div>
-      </div>
-
-      <div class="term-box">
-        <div class="box-title">┌── [ tz ] ──────────────────────────────────────────────────────────────────┐</div>
-        <div class="box-content">
-          <div class="term-line">
-            <span class="term-label">you:</span>
-            <span class="term-val highlight">${currentVisitorTz}</span>
-            <span class="term-sub">(${pad(vParts.hour)}:${pad(vParts.minute)})</span>
-          </div>
-          <div class="term-line">
-            <span class="term-label">adrian:</span>
-            <span class="term-val">${spec.timezone}</span>
-            <span class="term-sub">(${pad(aParts.hour)}:${pad(aParts.minute)})</span>
-          </div>
-          <div class="term-line">
-            <span class="term-label">diff:</span>
-            <span class="term-val delta-val">${diffStr}</span>
-          </div>
-          <div class="term-line">
-            <span class="term-label">now:</span>
-            <span class="term-val status-badge status-${curType}">${curState.symbol} ${curState.name.toLowerCase()}</span>
-            <span class="term-sub">(${spec.statusNote})</span>
-          </div>
-        </div>
-        <div class="box-bottom">└─────────────────────────────────────────────────────────────────────────────┘</div>
-      </div>
-
-      <div class="tz-selector-wrap">
-        <span class="term-prompt">$ tz:</span>
-        <select id="term-tz-select" class="term-select" aria-label="Select timezone">
-          ${POPULAR_TZS.map((t) => {
-            const val = t.value === "AUTO" ? detectedTz : t.value;
-            return `<option value="${val}" ${currentVisitorTz === val ? "selected" : ""}>${t.label}</option>`;
-          }).join("")}
+    <div class="av-controls">
+      <div>
+        <label class="label" for="av-tz">your time zone</label>
+        <select id="av-tz" data-focus="tz">
+          ${TZS.map(([v, l]) => `<option value="${v}"${v === state.tz ? " selected" : ""}>${esc(v === "AUTO" ? `Detected (${city(detected)})` : l)}</option>`).join("")}
         </select>
       </div>
-
-      <div class="term-tabs-row">
-        <span class="term-prompt">$ date:</span>
-        ${tabsHtml}
-      </div>
-
-      <div class="term-box matrix-box">
-        <div class="box-title">┌── [ matrix ] ───────────────────────────────────────────────────────────────┐</div>
-        <div class="matrix-table-wrap">
-          <div class="matrix-grid">
-            <div class="grid-row-header">
-              <span class="row-tag">you [h]:</span>
-              <span class="row-tag">adrian [h]:</span>
-              <span class="row-tag">status:</span>
-            </div>
-            <div class="grid-scroll">
-              <div class="grid-row hour-row visitor-row">${vRow}</div>
-              <div class="grid-row hour-row adrian-row">${aRow}</div>
-              <div class="grid-row cells-row">${cellsRow}</div>
-            </div>
-          </div>
-        </div>
-        <div class="box-bottom">└─────────────────────────────────────────────────────────────────────────────┘</div>
-      </div>
-
-      <div class="term-box inspector-box">
-        <div class="box-title">┌── [ slot ] ─────────────────────────────────────────────────────────────────┐</div>
-        <div class="box-content inspector-content">
-          <div class="inspector-details">
-            <div class="term-line">
-              <span class="term-label">slot:</span>
-              <span class="term-val highlight">${vDay} ${vHourStr}</span>
-              <span class="term-arrow">↔</span>
-              <span class="term-val">${aHourStr}${shift} adelaide</span>
-            </div>
-            <div class="term-line">
-              <span class="term-label">state:</span>
-              <span class="term-val status-badge status-${active.type}">${active.state.symbol} ${active.state.name.toLowerCase()}</span>
-              ${active.isSweetSpot ? `<span class="term-val sweetspot-alert">★ overlap</span>` : ""}
-            </div>
-          </div>
-          <div class="inspector-actions">
-            <a href="${mailUrl}" class="term-btn term-action-btn" target="_blank" rel="noopener">
-              [ email ]
-            </a>
-          </div>
-        </div>
-        <div class="box-bottom">└─────────────────────────────────────────────────────────────────────────────┘</div>
-      </div>
-
-      <div class="term-legend">
-        <span class="legend-item"><span class="legend-sym status-open">█</span> open</span>
-        <span class="legend-item"><span class="legend-sym status-deep">▒</span> lock in</span>
-        <span class="legend-item"><span class="legend-sym status-busy">░</span> afk / busy</span>
-        <span class="legend-item"><span class="legend-sym sweetspot-dot">★</span> overlap</span>
-      </div>
+      <dl class="av-clocks">
+        <div><dt>you</dt><dd>${hm(tz, now)} ${esc(city(tz))}</dd></div>
+        <div><dt>me</dt><dd>${hm(ME, now)} ${esc(city(ME))}</dd></div>
+        <div><dt>difference</dt><dd>${esc(diff)}</dd></div>
+      </dl>
     </div>
-  `;
+
+    <div class="dots" aria-hidden="true"></div>
+
+    <section aria-label="Week view" style="display:flex;flex-direction:column;gap:16px">
+      <div class="av-weekbar">
+        <p class="label"><span class="n">01</span> / ${state.page ? "next week" : "this week"} (${esc(day(tz, ws))} – ${esc(day(tz, we))}) · in your time</p>
+        ${pages > 1 ? `<div class="btns">
+          <button type="button" class="btn" data-page="0" data-focus="p0" aria-pressed="${state.page === 0}">‹ this week</button>
+          <button type="button" class="btn" data-page="1" data-focus="p1" aria-pressed="${state.page === 1}">next week ›</button>
+        </div>` : ""}
+      </div>
+      <div class="av-scroll">
+        <div class="av-grid">
+          <div class="av-row av-hours" aria-hidden="true"><span></span><span>00</span><span>03</span><span>06</span><span>09</span><span>12</span><span>15</span><span>18</span><span>21</span></div>
+          ${rows}
+        </div>
+      </div>
+      <div class="av-legend">
+        <span><span class="sw open"></span>open — book me</span>
+        <span><span class="sw deep"></span>focus — ask first</span>
+        <span><span class="sw busy"></span>busy / away</span>
+        <span><span class="sw now"></span>now</span>
+      </div>
+    </section>
+
+    <section class="av-pick" aria-label="Selected time">
+      <p class="label"><span class="n">02</span> / pick a time</p>
+      <div class="av-pick-row">
+        <div aria-live="polite">
+          <p class="av-sel">${esc(`${day(tz, sel)}, ${hm(tz, sel)}–${hm(tz, sel + STEP)} your time`)}</p>
+          <p class="av-sel-me">${esc(`${day(ME, sel)}, ${hm(ME, sel)} in ${city(ME)}`)} · <b>${NAMES[selState]}</b></p>
+        </div>
+        <div class="av-actions">
+          <button type="button" class="btn" data-act="back" data-focus="back" aria-label="30 minutes earlier">‹ 30 min</button>
+          <button type="button" class="btn" data-act="fwd" data-focus="fwd" aria-label="30 minutes later">30 min ›</button>
+          <button type="button" class="btn" data-act="open" data-focus="open">next open</button>
+          <a class="btn btn-solid" href="mailto:${EMAIL}?subject=${subject}">${cta} →</a>
+        </div>
+      </div>
+    </section>
+  </div>`;
+
+  if (focusId) root.querySelector(`[data-focus="${focusId}"]`)?.focus();
 }
 
-function init() {
-  const container = document.getElementById("availability-terminal-root");
-  if (!container) return;
+root.addEventListener("click", (e) => {
+  const el = e.target.closest("button");
+  if (!el) return;
+  const now = Date.now();
+  const sel = state.sel ?? nextOpen(now).s;
+  if (el.dataset.t) state.sel = +el.dataset.t;
+  else if (el.dataset.page) state.page = +el.dataset.page;
+  else if (el.dataset.act === "back") state.sel = Math.max(Math.floor(now / STEP) * STEP, sel - STEP);
+  else if (el.dataset.act === "fwd") state.sel = sel + STEP;
+  else if (el.dataset.act === "open") {
+    const w = nextOpen(sel);
+    state.sel = stateAt(sel) === "open" ? nextOpen(w.e).s : w.s;
+  } else return;
+  render();
+});
+root.addEventListener("change", (e) => {
+  if (e.target.id === "av-tz") { state.tz = e.target.value; render(); }
+});
 
-  container.addEventListener("click", (e) => {
-    const cell = e.target.closest("[data-hour]");
-    if (cell) {
-      selectedHour = parseInt(cell.dataset.hour, 10);
-      renderTerminal();
-      return;
-    }
-    const tab = e.target.closest("[data-day-offset]");
-    if (tab) {
-      selectedDayOffset = parseInt(tab.dataset.dayOffset, 10);
-      selectedHour = null;
-      renderTerminal();
-    }
-  });
-
-  container.addEventListener("change", (e) => {
-    if (e.target.id === "term-tz-select") {
-      currentVisitorTz = e.target.value;
-      renderTerminal();
-    }
-  });
-
-  renderTerminal();
-
-  setInterval(() => {
-    if (new Date().getSeconds() === 0) renderTerminal();
-  }, 1000);
-}
-
-if (document.readyState === "loading") {
-  document.addEventListener("DOMContentLoaded", init);
-} else {
-  init();
-}
+render();
+setInterval(() => { if (!document.hidden) render(); }, 60000);

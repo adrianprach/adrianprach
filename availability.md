@@ -1,18 +1,18 @@
 ---
 layout: post.vto
-title: availability
+title: Availability
+kicker: availability
+wide: true
 pinned: false
 draft: false
 category: page
 type: page
 ---
 
-> adelaide (ACDT / UTC+10:30) · school break
-
-
-<div id="availability-terminal-root">
+<div id="availability-root">
   <noscript>
-    <p>[SYS_ERR] JavaScript is required to auto-detect timezone and calculate cross-reference matrices.</p>
+    <p>Adelaide (ACDT / UTC+10:30) · school break · weekday mornings open.</p>
+    <p>The week view needs JavaScript. Email <a href="mailto:adrianprach@gmail.com">adrianprach@gmail.com</a> to find a time.</p>
   </noscript>
 </div>
 

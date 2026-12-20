@@ -4,48 +4,115 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>{{ title }}</title>
+  <meta name="description" content="Adrian Prach: software engineer moving into applied ML. Master of CS (AI) at Flinders, Adelaide.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:opsz,wght@6..72,400;6..72,500&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='white'/><text x='4' y='22' font-size='14'>សិទ្ធិ</text></svg>">
   <script src="/main.js"></script>
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Doto:wght@100..900&display=swap" rel="stylesheet">
 </head>
 <body>
-<header>
-    <button onclick="switchTheme()" id="theme-switcher" type="button" aria-label="Toggle theme">[*]</button>
-</header>
-{{ content }}
-{{ function renderSection(pages = []) }}
-  {{ if pages.length == 0 }}
-  <p>Nothing here...</p>
-  {{ /if }}
-  <ul>
-  {{ for page of pages.sort((a, b) => {
-      return new Date(b.date) - new Date(a.date);
-    }) }}
-    <li>
-      <a class="flex" href="{{ page.url }}"><span>{{ page.title || page.basename }}</span> <span>{{ page.date?.toLocaleDateString() || "" }} </span></a>
-    </li>
-  {{ /for }}
-  </ul>
-{{ /function }}
+<div class="home">
 
-  <section>
-    <strong>notes</strong>
-    {{ renderSection(search.pages("type=post draft!=true")) }}
-  </section>
-
-<footer>
-  <hr />
-  <small>
-   {{G.index_footer}}
-  <aside>
-    <a href="{{G.mail}}"> Mail </a> |
-    <a href="{{G.github}}" target="_blank">Github</a> |
-    <a href="{{G.x}}" target="_blank">X</a>
+  <aside class="home-aside">
+    <canvas id="avatar" width="120" height="120" role="img" aria-label="Pixel avatar that alternates between a Game of Life colony and a pixel-art portrait"></canvas>
+    <div>
+      <h1>Adrian Prach</h1>
+      <p class="tagline">{{ tagline }}</p>
+    </div>
+    <div class="bio">{{ content }}</div>
+    <nav class="nav-row" aria-label="Pages">
+      <a href="/cv">cv</a>
+      <a href="/projects">all projects</a>
+      <a href="/availability">availability</a>
+    </nav>
+    <nav class="nav-col" aria-label="Contact">
+      <a href="{{ G.github }}">github ↗</a>
+      <a href="{{ G.mail }}">adrianprach@gmail.com</a>
+    </nav>
+    <p class="where">{{ where }}</p>
+    <div class="themes" role="group" aria-label="Theme">
+      <button type="button" class="btn" data-theme-btn="paper" aria-pressed="false">paper</button>
+      <button type="button" class="btn" data-theme-btn="graphite" aria-pressed="false">graphite</button>
+      <button type="button" class="btn" data-theme-btn="phosphor" aria-pressed="false">phosphor</button>
+    </div>
   </aside>
-  </small>
-</footer>
+
+  <main class="home-main">
+    <section class="section" style="gap: 20px">
+      <p class="label"><span class="n">01</span> / now</p>
+      <p class="now">{{ now }}</p>
+    </section>
+
+    <div class="dots" aria-hidden="true"></div>
+
+    <section class="section">
+      <p class="label"><span class="n">02</span> / selected work</p>
+      <a class="feature" href="{{ feature.href }}">
+        <div class="feature-head">
+          <h2>{{ feature.name }}</h2>
+          <span class="arrow">{{ feature.link }}</span>
+        </div>
+        <p>{{ feature.blurb }}</p>
+        <div class="facts">
+          {{ for fact of feature.facts }}
+          <div><span>{{ fact[0] }}</span><span>{{ fact[1] }}</span></div>
+          {{ /for }}
+        </div>
+      </a>
+      {{ for index, item of work }}
+      {{ if item.href }}
+      <a class="row" href="{{ item.href }}">
+        <span class="no">{{ String(index + 2).padStart(2, "0") }}</span>
+        <span class="name">{{ item.name }} <span class="arrow">live ↗</span></span>
+        <span class="blurb">{{ item.blurb }}</span>
+      </a>
+      {{ else }}
+      <div class="row">
+        <span class="no">{{ String(index + 2).padStart(2, "0") }}</span>
+        <span class="name">{{ item.name }}</span>
+        <span class="blurb">{{ item.blurb }}</span>
+      </div>
+      {{ /if }}
+      {{ /for }}
+      <a class="more" href="/projects">all projects, 2022 → now ↗</a>
+    </section>
+
+    <div class="dots" aria-hidden="true"></div>
+
+    <section class="section">
+      <p class="label"><span class="n">03</span> / notes</p>
+      {{ set notes = search.pages("type=post draft!=true", "date=desc") }}
+      {{ if notes.length == 0 }}
+      <p class="list-row">Nothing here yet.</p>
+      {{ /if }}
+      {{ for note of notes }}
+      <a class="list-row" href="{{ note.url }}">
+        <span class="when">{{ note.date |> monthYear }}</span>
+        <span class="what">{{ note.title || note.basename }}</span>
+      </a>
+      {{ /for }}
+    </section>
+
+    <div class="dots" aria-hidden="true"></div>
+
+    <section class="section">
+      <p class="label"><span class="n">04</span> / changelog</p>
+      {{ for entry of log }}
+      <div class="list-row">
+        <span class="when">{{ entry[0] }}</span>
+        <span class="what">{{ entry[1] }}</span>
+      </div>
+      {{ /for }}
+    </section>
+
+    <footer class="site-footer">
+      <span>{{ G.index_footer }}</span>
+      <span>the square: Game of Life ⇄ portrait</span>
+    </footer>
+  </main>
+</div>
+<script src="/avatar.js" defer></script>
 </body>
 </html>
