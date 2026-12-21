@@ -22,7 +22,7 @@ work:
     blurb: "Prototype for cross-institution credit transfer and study pathways, drawn as a visual “winding map”. FastAPI, Svelte 5."
   - name: Rice Export Operations
     blurb: "Freelance with Smolbird for a rice exporter. Main developer on ETD, which tracks export orders from sale through processing, loading and shipping, with legacy spreadsheet data migrated in and operation manuals in English and Khmer."
-  - name: EOI
+  - name: Express of Interest
     blurb: "Grant proposals for MORU Tropical Health Network: multiple roles, reviewer scoring and budget tracking. Next.js, Drizzle."
   - name: BHYGEO
     href: https://biohygeo.com
