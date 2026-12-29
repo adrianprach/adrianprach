@@ -45,7 +45,6 @@
 
     <section class="section">
       <p class="label"><span class="n">02</span> / selected work</p>
-      <div class="features">
       {{ for feature of features }}
       <a class="feature" href="{{ feature.href }}">
         <div class="feature-head">
@@ -60,7 +59,6 @@
         </div>
       </a>
       {{ /for }}
-      </div>
       {{ for index, item of work }}
       {{ if item.href }}
       <a class="row" href="{{ item.href }}">
