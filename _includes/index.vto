@@ -11,6 +11,7 @@
   <link rel="stylesheet" href="/style.css" />
   <link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'><rect width='32' height='32' fill='white'/><text x='4' y='22' font-size='14'>សិទ្ធិ</text></svg>">
   <script src="/main.js"></script>
+  <script defer src="https://cloud.umami.is/script.js" data-website-id="0a6066e5-0a0f-45ff-9cdb-15716515cfe1"></script>
 </head>
 <body>
 <div class="home">
@@ -44,6 +45,8 @@
 
     <section class="section">
       <p class="label"><span class="n">02</span> / selected work</p>
+      <div class="features">
+      {{ for feature of features }}
       <a class="feature" href="{{ feature.href }}">
         <div class="feature-head">
           <h2>{{ feature.name }}</h2>
@@ -56,16 +59,18 @@
           {{ /for }}
         </div>
       </a>
+      {{ /for }}
+      </div>
       {{ for index, item of work }}
       {{ if item.href }}
       <a class="row" href="{{ item.href }}">
-        <span class="no">{{ String(index + 2).padStart(2, "0") }}</span>
-        <span class="name">{{ item.name }} <span class="arrow">live ↗</span></span>
+        <span class="no">{{ String(index + features.length + 1).padStart(2, "0") }}</span>
+        <span class="name">{{ item.name }} <span class="arrow">{{ item.link || "live ↗" }}</span></span>
         <span class="blurb">{{ item.blurb }}</span>
       </a>
       {{ else }}
       <div class="row">
-        <span class="no">{{ String(index + 2).padStart(2, "0") }}</span>
+        <span class="no">{{ String(index + features.length + 1).padStart(2, "0") }}</span>
         <span class="name">{{ item.name }}</span>
         <span class="blurb">{{ item.blurb }}</span>
       </div>

@@ -105,11 +105,32 @@ const initCodeBlocks = () => {
   });
 };
 
+// Umami click tracking. Names each outgoing link so clicks show up as events:
+// "github: launch", "github: owner/repo", "link: example.com", "email".
+const linkEventName = (a) => {
+  if (a.protocol === "mailto:") return "email";
+  if (!/^https?:$/.test(a.protocol) || a.host === location.host) return null;
+  const host = a.hostname.replace(/^www\./, "");
+  if (host !== "github.com") return `link: ${host}`;
+  const [owner, repo] = a.pathname.split("/").filter(Boolean);
+  if (!repo) return "github: profile";
+  return `github: ${owner === "adrianprach" ? repo : `${owner}/${repo}`}`;
+};
+const initLinkTracking = () => {
+  document.querySelectorAll("a[href]").forEach((a) => {
+    const name = linkEventName(a);
+    if (!name || a.dataset.umamiEvent) return;
+    a.dataset.umamiEvent = name.slice(0, 50); // Umami's event name limit
+    if (a.protocol !== "mailto:") a.dataset.umamiEventUrl = a.href;
+  });
+};
+
 document.addEventListener("DOMContentLoaded", () => {
   const params = new URLSearchParams(window.location.search);
   document.querySelectorAll("[data-mode-toggle]").forEach((b) => b.addEventListener("click", toggleMode));
   applyMode();
   initCodeBlocks();
+  initLinkTracking();
 
   if (params.has("q") && params.get("q") === "1") {
     sessionStorage.setItem("hidden", "0");

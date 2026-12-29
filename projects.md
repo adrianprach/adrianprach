@@ -9,8 +9,8 @@ type: page
 
 ## 2026
 
-**tsukisoi** `wip`  
-Local-first macOS desktop companion: a 3D MMD character with local Gemma chat, gaze tracking, and text-to-motion generation via MotionDiffuse. Native Metal renderer, FastAPI, and a retro ASCII dashboard in SvelteKit + Tauri.
+**[openwaifu](https://github.com/adrianprach/openwaifu)** `open source`  
+A little 3D companion for your macOS or Windows desktop: walks, climbs your windows, dances, and runs focus timers. Swift on Mac, Rust on Windows.
 
 **pathway architect** `prototype`  
 Cross-institutional credit transfers and 4-pillar study pathways with a living “winding map”. FastAPI + Svelte 5.

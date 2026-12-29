@@ -4,19 +4,27 @@ layout: index.vto
 tagline: software engineer → applied ML
 where: ADELAIDE · UTC+10:30 · SCHOOL BREAK
 now: Learning NLP (TF-IDF term extraction, n-gram text generation), lining up a research thesis for 2027, and teaching a desktop companion to move.
-feature:
-  name: launch
-  href: https://github.com/adrianprach/launch
-  link: repo →
-  blurb: "A small, fast, local-only launcher. Raycast-style on Option+Space: apps, a calculator with units and currency, clipboard history, snippets, an offline dictionary and system tools. No account, no telemetry, zero CPU when idle."
-  facts:
-    - [stack, Rust · Rune UI]
-    - [runs on, macOS]
-    - [next, Linux (Arch + Hyprland)]
+features:
+  - name: launch
+    href: https://github.com/adrianprach/launch
+    link: repo →
+    blurb: "A small, fast, local-only launcher. Raycast-style on Option+Space: apps, a calculator with units and currency, clipboard history, snippets, an offline dictionary and system tools. No account, no telemetry, zero CPU when idle."
+    facts:
+      - [stack, Rust · Rune UI]
+      - [runs on, macOS]
+      - [next, Linux (Arch + Hyprland)]
+  - name: openwaifu
+    href: https://github.com/adrianprach/openwaifu
+    link: repo →
+    blurb: "A little 3D companion who lives on your desktop. Pick a character and they walk along the screen, climb your windows, dance, doze off and keep time for your focus sessions. Open source, installs with one command."
+    facts:
+      - [stack, Swift · Rust · Rune UI]
+      - [runs on, macOS · Windows]
+      - [licence, MIT]
 work:
-  - name: Tsukisoi
-    blurb: "Local-first macOS desktop companion: a 3D MMD character with local Gemma chat, gaze tracking, and text-to-motion via a diffusion model (MotionDiffuse)."
   - name: Transcriber
+    href: https://github.com/adrianprach/transcriber
+    link: repo ↗
     blurb: "Offline batch transcription for audio and video. GGUF speech models (Parakeet, Whisper) on Metal, silence-aware chunking, .txt / .srt out. One file, no install."
   - name: Pathway Architect
     blurb: "Prototype for cross-institution credit transfer and study pathways, drawn as a visual “winding map”. FastAPI, Svelte 5."
