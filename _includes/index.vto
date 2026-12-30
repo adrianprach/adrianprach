@@ -48,7 +48,7 @@
       {{ for feature of features }}
       <a class="feature" href="{{ feature.href }}">
         <div class="feature-head">
-          <h2>{{ feature.name }}</h2>
+          <h2>{{ feature.name }}{{ if feature.aka }} <span class="aka">/ {{ feature.aka }}</span>{{ /if }}</h2>
           <span class="arrow">{{ feature.link }}</span>
         </div>
         <p>{{ feature.blurb }}</p>

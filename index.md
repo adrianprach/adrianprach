@@ -14,6 +14,7 @@ features:
       - [runs on, macOS]
       - [next, Linux (Arch + Hyprland)]
   - name: openwaifu
+    aka: openmascot
     href: https://github.com/adrianprach/openwaifu
     link: repo →
     blurb: "A little 3D companion who lives on your desktop. Pick a character and they walk along the screen, climb your windows, dance, doze off and keep time for your focus sessions. Open source, installs with one command."

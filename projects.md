@@ -9,7 +9,7 @@ type: page
 
 ## 2026
 
-**[openwaifu](https://github.com/adrianprach/openwaifu)** `open source`  
+**[openwaifu](https://github.com/adrianprach/openwaifu)** / openmascot `open source`  
 A little 3D companion for your macOS or Windows desktop: walks, climbs your windows, dances, and runs focus timers. Swift on Mac, Rust on Windows.
 
 **pathway architect** `prototype`  
